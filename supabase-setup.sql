@@ -76,7 +76,7 @@ alter table public.cats
 
 alter table public.cats drop constraint if exists cats_price_range_check;
 alter table public.cats
-    add constraint cats_price_range_check check (price_range between 0 and 4);
+    add constraint cats_price_range_check check (price_range between 0 and 9);
 
 alter table public.cats drop constraint if exists cats_rating_check;
 alter table public.cats

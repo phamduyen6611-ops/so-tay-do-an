@@ -210,16 +210,55 @@
             flex: 1;
         }
 
+        .cat-search-row {
+            display: flex;
+            gap: 6px;
+            align-items: stretch;
+        }
+
         .cat-search-input {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 12px;
+            flex: 1;
+            min-width: 0;
+            min-height: 42px;
+            padding: 8px 12px;
             box-sizing: border-box;
             border: 1px solid #f1cbd2;
             border-radius: 12px;
             color: var(--text-color);
             font: inherit;
-            font-size: 16px;
+            font-size: 15px;
+        }
+
+        .cat-filters-toggle-btn {
+            min-height: 42px;
+            padding: 0 11px;
+            border: 1px solid #f1cbd2;
+            border-radius: 12px;
+            background: #fff7f8;
+            color: var(--text-color);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .cat-filters-toggle-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .cat-filters-drawer {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #f1cbd2;
+        }
+
+        .cat-filters-drawer.expanded {
+            display: block;
         }
 
         .cat-filters {
@@ -334,8 +373,9 @@
             grid-auto-rows: max-content;
             align-content: start;
             gap: 6px;
-            min-height: 0;
-            max-height: min(45dvh, 360px);
+            flex: 1;
+            min-height: 160px;
+            max-height: min(62dvh, 480px);
             margin-top: 8px;
             overflow-y: auto;
             overscroll-behavior: contain;
@@ -1286,12 +1326,20 @@
 
         .quick-filter-chips {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
             gap: 6px;
-            margin-bottom: 10px;
+            margin: 8px 0 4px;
+            padding-bottom: 2px;
+        }
+
+        .quick-filter-chips::-webkit-scrollbar {
+            display: none;
         }
 
         .quick-chip {
+            flex-shrink: 0;
             padding: 5px 10px;
             border-radius: 999px;
             border: 1px solid #f1cbd2;
@@ -1576,16 +1624,37 @@
         <button type="button" class="cat-list-toggle" id="catListToggle" aria-expanded="false"
             aria-controls="catListContent">🍜 Danh sách quán (0)</button>
         <div class="cat-list-content" id="catListContent">
-            <input type="search" class="cat-search-input" id="catSearchInput"
-                placeholder="Tìm tên, ghi chú, vị trí" autocomplete="off" aria-label="Tìm quán theo tên, ghi chú hoặc vị trí">
+            <div class="cat-search-row">
+                <input type="search" class="cat-search-input" id="catSearchInput"
+                    placeholder="Tìm tên, ghi chú, vị trí" autocomplete="off" aria-label="Tìm quán theo tên, ghi chú hoặc vị trí">
+                <button type="button" class="cat-filters-toggle-btn" id="catFiltersToggleBtn" aria-expanded="false" aria-controls="catFiltersDrawer">🎛️ Lọc</button>
+            </div>
             <div class="quick-filter-chips" id="quickFilterChips" aria-label="Lọc nhanh">
                 <button type="button" class="quick-chip" data-chip-type="personal" data-chip-value="favorite">♥ Yêu thích</button>
                 <button type="button" class="quick-chip" data-chip-type="rating" data-chip-value="4">★ Từ 4 sao</button>
                 <button type="button" class="quick-chip" data-chip-type="category" data-chip-value="pho_bun">🍜 Phở / Bún</button>
                 <button type="button" class="quick-chip" data-chip-type="category" data-chip-value="do_uong">🧋 Đồ uống</button>
             </div>
-            <div class="cat-filters">
-                <label for="catStatusFilter">Tình trạng
+            <div class="cat-filters-drawer" id="catFiltersDrawer">
+                <div class="cat-filters">
+                    <label for="catFilterType">Lọc theo
+                        <select id="catFilterType">
+                            <option value="">Chọn tiêu chí...</option>
+                            <option value="status">Tình trạng</option>
+                            <option value="category">Loại món</option>
+                            <option value="price">Mức giá</option>
+                            <option value="rating">Đánh giá</option>
+                            <option value="personal">Của tôi</option>
+                            <option value="distance">Khoảng cách</option>
+                        </select>
+                    </label>
+                    <label for="catFilterValue">Tùy chọn
+                        <select id="catFilterValue" disabled>
+                            <option value="">-- Chọn giá trị --</option>
+                        </select>
+                    </label>
+                </div>
+                <div hidden aria-hidden="true">
                     <select id="catStatusFilter">
                         <option value="">Tất cả</option>
                         <option value="seen">Còn bán</option>
@@ -1594,33 +1663,23 @@
                         <option value="other">Khác</option>
                         <option value="unknown">Chưa cập nhật</option>
                     </select>
-                </label>
-                <label for="catCategoryFilter">Loại món
                     <select id="catCategoryFilter">
                         <option value="">Tất cả</option>
                     </select>
-                </label>
-                <label for="catPriceFilter">Mức giá
                     <select id="catPriceFilter">
                         <option value="">Tất cả</option>
                     </select>
-                </label>
-                <label for="catRatingFilter">Đánh giá
                     <select id="catRatingFilter">
                         <option value="">Tất cả</option>
                         <option value="3">Từ 3 sao</option>
                         <option value="4">Từ 4 sao</option>
                         <option value="5">5 sao</option>
                     </select>
-                </label>
-                <label for="catPersonalFilter">Của tôi
                     <select id="catPersonalFilter">
                         <option value="">Tất cả</option>
                         <option value="favorite">♥ Yêu thích</option>
                         <option value="want">🔖 Muốn thử</option>
                     </select>
-                </label>
-                <label for="catDistanceFilter">Khoảng cách
                     <select id="catDistanceFilter" aria-describedby="catLocationNote">
                         <option value="">Tất cả</option>
                         <option value="500">Trong 500 m</option>
@@ -1629,13 +1688,13 @@
                         <option value="5000">Trong 5 km</option>
                         <option value="10000">Trong 10 km</option>
                     </select>
-                </label>
+                </div>
+                <div class="cat-filter-actions">
+                    <button type="button" id="catLocationBtn">Dùng vị trí của tôi</button>
+                    <button type="button" id="catClearFiltersBtn" disabled>Xóa bộ lọc</button>
+                </div>
+                <p class="cat-location-note" id="catLocationNote" role="status" aria-live="polite">Dùng vị trí của bạn để tìm quán gần nhất.</p>
             </div>
-            <div class="cat-filter-actions">
-                <button type="button" id="catLocationBtn">Dùng vị trí của tôi</button>
-                <button type="button" id="catClearFiltersBtn" disabled>Xóa bộ lọc</button>
-            </div>
-            <p class="cat-location-note" id="catLocationNote" role="status" aria-live="polite">Dùng vị trí của bạn để tìm quán gần nhất.</p>
             <p class="cat-filter-summary" id="catFilterSummary" role="status" aria-live="polite"></p>
             <div class="cat-search-results" id="catSearchResults" role="list"></div>
         </div>
@@ -1999,7 +2058,17 @@
             trang_mieng: '🍧 Chè / Tráng miệng',
             khac: '🍽️ Khác'
         };
-        const priceRanges = { 1: 'Dưới 30k', 2: '30k – 60k', 3: '60k – 100k', 4: 'Trên 100k' };
+        const priceRanges = {
+            1: 'Dưới 30k',
+            2: '30k – 60k',
+            3: '60k – 100k',
+            4: '100k – 200k',
+            5: '200k – 300k',
+            6: '300k – 400k',
+            7: '400k – 500k',
+            8: '500k – 600k',
+            9: 'Trên 600k'
+        };
         Object.entries(foodCategories).forEach(([value, label]) => {
             catCategoryInput.add(new Option(label, value));
             catCategoryFilter.add(new Option(label, value));
@@ -2015,7 +2084,7 @@
             const rating = Number(source?.rating);
             return {
                 category: Object.prototype.hasOwnProperty.call(foodCategories, source?.category) ? source.category : '',
-                price_range: Number.isInteger(price) && price >= 1 && price <= 4 ? price : 0,
+                price_range: Number.isInteger(price) && price >= 1 && price <= 9 ? price : 0,
                 rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : 0
             };
         }
@@ -4478,6 +4547,46 @@
         map.on('zoomend', updateMapZoomClass);
         updateMapZoomClass();
 
+        const catFilterTypeSelect = document.getElementById('catFilterType');
+        const catFilterValueSelect = document.getElementById('catFilterValue');
+        const filterSelectMap = {
+            status: catStatusFilter,
+            category: catCategoryFilter,
+            price: catPriceFilter,
+            rating: catRatingFilter,
+            personal: catPersonalFilter,
+            distance: catDistanceFilter
+        };
+
+        function populateFilterValueDropdown() {
+            if (!catFilterTypeSelect || !catFilterValueSelect) return;
+            const type = catFilterTypeSelect.value;
+            const targetSelect = filterSelectMap[type];
+            catFilterValueSelect.replaceChildren();
+            if (!targetSelect) {
+                catFilterValueSelect.add(new Option('-- Chọn giá trị --', ''));
+                catFilterValueSelect.disabled = true;
+                return;
+            }
+            [...targetSelect.options].forEach(opt => {
+                catFilterValueSelect.add(new Option(opt.text, opt.value));
+            });
+            catFilterValueSelect.value = targetSelect.value;
+            catFilterValueSelect.disabled = false;
+        }
+
+        catFilterTypeSelect?.addEventListener('change', populateFilterValueDropdown);
+        catFilterValueSelect?.addEventListener('change', () => {
+            const type = catFilterTypeSelect?.value;
+            const targetSelect = filterSelectMap[type];
+            if (!targetSelect) return;
+            targetSelect.value = catFilterValueSelect.value;
+            renderCatMarkers();
+            if (type === 'distance' && catFilterValueSelect.value && !catFilterLocation) {
+                requestCatFilterLocation();
+            }
+        });
+
         function syncQuickFilterChips() {
             document.querySelectorAll('#quickFilterChips .quick-chip').forEach(chip => {
                 const { chipType, chipValue } = chip.dataset;
@@ -4487,7 +4596,34 @@
                     (chipType === 'category' && catCategoryFilter.value === chipValue);
                 chip.classList.toggle('active', isActive);
             });
+            if (catFilterTypeSelect && catFilterValueSelect && filterSelectMap[catFilterTypeSelect.value]) {
+                catFilterValueSelect.value = filterSelectMap[catFilterTypeSelect.value].value;
+            }
+            const activeCount = [
+                catStatusFilter.value,
+                catPersonalFilter.value,
+                catCategoryFilter.value,
+                catPriceFilter.value,
+                catRatingFilter.value,
+                catDistanceFilter.value
+            ].filter(Boolean).length;
+            const toggleBtn = document.getElementById('catFiltersToggleBtn');
+            const drawer = document.getElementById('catFiltersDrawer');
+            if (toggleBtn) {
+                const isExpanded = drawer?.classList.contains('expanded');
+                toggleBtn.textContent = activeCount > 0 ? `🎛️ Lọc (${activeCount})` : '🎛️ Lọc';
+                toggleBtn.classList.toggle('active', activeCount > 0 || Boolean(isExpanded));
+            }
         }
+
+        document.getElementById('catFiltersToggleBtn')?.addEventListener('click', () => {
+            const drawer = document.getElementById('catFiltersDrawer');
+            const toggleBtn = document.getElementById('catFiltersToggleBtn');
+            if (!drawer || !toggleBtn) return;
+            const expanded = drawer.classList.toggle('expanded');
+            toggleBtn.setAttribute('aria-expanded', String(expanded));
+            syncQuickFilterChips();
+        });
 
         document.getElementById('quickFilterChips')?.addEventListener('click', event => {
             const chip = event.target.closest('.quick-chip');
@@ -4521,6 +4657,8 @@
             catPriceFilter.value = '';
             catRatingFilter.value = '';
             catDistanceFilter.value = '';
+            if (catFilterTypeSelect) catFilterTypeSelect.value = '';
+            populateFilterValueDropdown();
             renderCatMarkers();
         });
         map.on('locationfound', event => {
