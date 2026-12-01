@@ -808,7 +808,7 @@
         }
 
         .edit-location.active {
-            display: flex;
+            display: none;
         }
 
         .edit-location label {
@@ -911,17 +911,7 @@
         }
 
         .location-coord-badge {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            color: #777;
-            background: #fff;
-            border: 1px dashed #e2c0c7;
-            border-radius: 10px;
-            padding: 6px 10px;
-            line-height: 1.35;
-            word-break: break-all;
+            display: none;
         }
 
         .location-coord-badge.has-coords {
@@ -929,6 +919,42 @@
             border-color: #81c784;
             background: #f1f8e9;
             font-weight: 600;
+        }
+
+        .location-preview-wrapper {
+            margin-top: 8px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #f1cbd2;
+            position: relative;
+        }
+
+        #locationPreviewMap {
+            width: 100%;
+            height: 185px;
+            background: #f8f0f2;
+            z-index: 1;
+        }
+
+        .location-preview-hint {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+            line-height: 1.35;
+        }
+
+        .preview-pin-icon {
+            background: transparent;
+            border: none;
+            font-size: 28px;
+            line-height: 1;
+            text-align: center;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+            cursor: grab;
+        }
+
+        .preview-pin-icon:active {
+            cursor: grabbing;
         }
 
         .geocode-status {
@@ -1595,6 +1621,10 @@
                 <div id="locationCoordBadge" class="location-coord-badge">
                     <span id="locationCoordText">Chưa xác định tọa độ (sẽ lấy GPS khi lưu)</span>
                 </div>
+                <div class="location-preview-wrapper">
+                    <div id="locationPreviewMap" aria-label="Bản đồ xem trước vị trí quán"></div>
+                </div>
+                <div class="location-preview-hint">💡 Kéo ghim 📍 hoặc chạm vào bản đồ xem trước để dời vị trí quán.</div>
             </div>
             <div class="food-meta-fields">
                 <label>Loại món
@@ -3012,6 +3042,88 @@
             return smartGeocode(query, refLat, refLng);
         }
 
+        let locationPreviewMap = null;
+        let locationPreviewMarker = null;
+
+        function ensureLocationPreviewMap(lat, lng, zoom = 16) {
+            const container = document.getElementById('locationPreviewMap');
+            if (!container || typeof L === 'undefined') return;
+            const targetLat = Number.isFinite(lat) ? lat : 21.0285;
+            const targetLng = Number.isFinite(lng) ? lng : 105.8542;
+
+            if (!locationPreviewMap) {
+                locationPreviewMap = L.map(container, {
+                    zoomControl: true,
+                    attributionControl: false,
+                    maxZoom: 20
+                }).setView([targetLat, targetLng], zoom);
+
+                L.tileLayer('https://{s}.google.com/vt/lyrs=m&hl=vi&x={x}&y={y}&z={z}', {
+                    maxZoom: 20,
+                    subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+                }).addTo(locationPreviewMap);
+
+                const pinIcon = L.divIcon({
+                    className: 'preview-pin-icon',
+                    html: '📍',
+                    iconSize: [30, 32],
+                    iconAnchor: [15, 30]
+                });
+
+                locationPreviewMarker = L.marker([targetLat, targetLng], {
+                    draggable: true,
+                    icon: pinIcon
+                }).addTo(locationPreviewMap);
+
+                locationPreviewMarker.on('dragend', () => {
+                    const pos = locationPreviewMarker.getLatLng();
+                    applyPreviewCoordinates(pos.lat, pos.lng, 'Kéo trên preview');
+                });
+
+                locationPreviewMap.on('click', event => {
+                    locationPreviewMarker.setLatLng(event.latlng);
+                    applyPreviewCoordinates(event.latlng.lat, event.latlng.lng, 'Chọn trên preview');
+                });
+            } else {
+                locationPreviewMarker.setLatLng([targetLat, targetLng]);
+                locationPreviewMap.setView([targetLat, targetLng], zoom);
+            }
+
+            setTimeout(() => {
+                if (locationPreviewMap) locationPreviewMap.invalidateSize();
+            }, 150);
+        }
+
+        let previewLookupToken = 0;
+
+        async function applyPreviewCoordinates(lat, lng, label) {
+            const token = ++previewLookupToken;
+            editLatitude.value = String(lat);
+            editLongitude.value = String(lng);
+            updateLocationCoordDisplay(label);
+            geocodeStatus.className = 'geocode-status loading';
+            geocodeStatus.textContent = `🔍 Đang tra cứu tên đường tại (${lat.toFixed(5)}, ${lng.toFixed(5)})...`;
+            geocodeStatus.style.display = 'block';
+            map.setView([lat, lng], Math.max(map.getZoom(), 16));
+
+            const locInput = document.getElementById('catLocationName');
+            try {
+                const name = await lookupLocationName(lat, lng);
+                if (token !== previewLookupToken) return;
+                if (name) {
+                    locInput.value = name;
+                    geocodeStatus.className = 'geocode-status success';
+                    geocodeStatus.textContent = `✓ Đã cập nhật vị trí: ${name}`;
+                    geocodeStatus.style.display = 'block';
+                    return;
+                }
+            } catch (e) {}
+            if (token !== previewLookupToken) return;
+            geocodeStatus.className = 'geocode-status success';
+            geocodeStatus.textContent = `✓ Đã cập nhật vị trí (${lat.toFixed(5)}, ${lng.toFixed(5)}).`;
+            geocodeStatus.style.display = 'block';
+        }
+
         function updateLocationCoordDisplay(label = '') {
             if (!locationCoordText || !locationCoordBadge) return;
             const lat = parseFloat(editLatitude.value);
@@ -3056,6 +3168,7 @@
                 editLatitude.value = String(lat);
                 editLongitude.value = String(lng);
                 updateLocationCoordDisplay(`GPS ±${acc}m`);
+                ensureLocationPreviewMap(lat, lng, 17);
 
                 geocodeStatus.className = 'geocode-status success';
                 geocodeStatus.textContent = `🎯 Đã lấy tọa độ GPS chính xác (sai số ±${acc}m).`;
@@ -3123,6 +3236,7 @@
                     editLongitude.value = String(result.lng);
                     const distText = result.dist < 1 ? `cách ~${Math.round(result.dist * 1000)}m` : `cách ~${result.dist.toFixed(1)}km`;
                     updateLocationCoordDisplay('Theo địa chỉ');
+                    ensureLocationPreviewMap(result.lat, result.lng, 17);
                     geocodeStatus.className = 'geocode-status success';
                     geocodeStatus.textContent = `✓ Đã định vị (${distText}): ${result.displayName}`;
                     geocodeStatus.style.display = 'block';
@@ -3149,8 +3263,17 @@
             currentGpsButton.onclick = acquireCurrentGpsLocation;
         }
 
-        editLatitude.addEventListener('input', () => updateLocationCoordDisplay('Nhập tay'));
-        editLongitude.addEventListener('input', () => updateLocationCoordDisplay('Nhập tay'));
+        function handleManualCoordInput() {
+            updateLocationCoordDisplay('Nhập tay');
+            const lat = parseFloat(editLatitude.value);
+            const lng = parseFloat(editLongitude.value);
+            if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+                ensureLocationPreviewMap(lat, lng, locationPreviewMap ? locationPreviewMap.getZoom() : 16);
+            }
+        }
+
+        editLatitude.addEventListener('input', handleManualCoordInput);
+        editLongitude.addEventListener('input', handleManualCoordInput);
 
         document.getElementById('catLocationName').addEventListener('keydown', event => {
             if (event.key === 'Enter') {
@@ -3759,6 +3882,7 @@
                 }
             }
             modal.classList.add('active');
+            ensureLocationPreviewMap(cat.lat, cat.lng, 17);
         }
 
         async function deleteCat(catId) {
@@ -3910,6 +4034,8 @@
             previewContainer.style.display = 'none';
             resetImageEditor();
             modal.classList.add('active');
+            const center = catFilterLocation || map.getCenter();
+            ensureLocationPreviewMap(center.lat, center.lng, 15);
         };
         chooseMapLocationButton.onclick = () => {
             try {
