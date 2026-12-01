@@ -1200,11 +1200,16 @@
             }
 
             .fab-btn {
-                bottom: max(20px, env(safe-area-inset-bottom));
-                height: 56px;
+                bottom: max(18px, env(safe-area-inset-bottom));
+                height: 48px;
                 min-height: 0;
-                padding: 8px 20px;
+                padding: 8px 16px;
+                font-size: 15px;
                 box-sizing: border-box;
+            }
+
+            .leaflet-bottom {
+                margin-bottom: max(10px, env(safe-area-inset-bottom));
             }
 
             .btn,
@@ -1266,6 +1271,51 @@
         .btn-group {
             display: flex;
             gap: 10px;
+        }
+
+        .modal-content .btn-group {
+            position: sticky;
+            bottom: -16px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(4px);
+            padding: 12px 0 8px;
+            margin: 12px -4px -8px;
+            border-top: 1px solid #f5e6e9;
+            z-index: 10;
+        }
+
+        .quick-filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .quick-chip {
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid #f1cbd2;
+            background: #fff7f8;
+            color: var(--text-color);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .quick-chip:hover {
+            background: #ffe8ed;
+        }
+
+        .quick-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .map-zoomed-out .cat-marker-label {
+            display: none;
         }
 
         .btn {
@@ -1350,6 +1400,83 @@
             border-radius: 10px;
             object-fit: cover;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        .cat-marker-wrap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cat-marker-label {
+            position: absolute;
+            top: calc(100% + 3px);
+            left: 50%;
+            transform: translateX(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            max-width: 132px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(255, 107, 139, 0.35);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+            color: #2f2426;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.25;
+            white-space: nowrap;
+            pointer-events: auto;
+        }
+
+        .cat-marker-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .cat-marker-stars {
+            color: #d97706;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .map-locate-control {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            margin-bottom: 8px !important;
+        }
+
+        .map-locate-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .map-locate-btn:hover {
+            background: #fff0f3;
+        }
+
+        .map-locate-btn:active {
+            transform: scale(0.94);
+        }
+
+        .map-locate-btn:disabled {
+            opacity: 0.7;
+            cursor: wait;
         }
 
         .image-viewer {
@@ -1451,6 +1578,12 @@
         <div class="cat-list-content" id="catListContent">
             <input type="search" class="cat-search-input" id="catSearchInput"
                 placeholder="Tìm tên, ghi chú, vị trí" autocomplete="off" aria-label="Tìm quán theo tên, ghi chú hoặc vị trí">
+            <div class="quick-filter-chips" id="quickFilterChips" aria-label="Lọc nhanh">
+                <button type="button" class="quick-chip" data-chip-type="personal" data-chip-value="favorite">♥ Yêu thích</button>
+                <button type="button" class="quick-chip" data-chip-type="rating" data-chip-value="4">★ Từ 4 sao</button>
+                <button type="button" class="quick-chip" data-chip-type="category" data-chip-value="pho_bun">🍜 Phở / Bún</button>
+                <button type="button" class="quick-chip" data-chip-type="category" data-chip-value="do_uong">🧋 Đồ uống</button>
+            </div>
             <div class="cat-filters">
                 <label for="catStatusFilter">Tình trạng
                     <select id="catStatusFilter">
@@ -1727,6 +1860,26 @@
         };
         L.control.layers(baseMaps, null, { position: 'bottomleft' }).addTo(map);
 
+        const LocateMeControl = L.Control.extend({
+            options: { position: 'bottomright' },
+            onAdd() {
+                const container = L.DomUtil.create('div', 'leaflet-bar map-locate-control');
+                const btn = L.DomUtil.create('button', 'map-locate-btn', container);
+                btn.type = 'button';
+                btn.id = 'mapLocateMeBtn';
+                btn.title = 'Về vị trí của tôi';
+                btn.setAttribute('aria-label', 'Về vị trí của tôi');
+                btn.textContent = '🎯';
+                L.DomEvent.disableClickPropagation(container);
+                L.DomEvent.on(btn, 'click', event => {
+                    L.DomEvent.preventDefault(event);
+                    requestCatFilterLocation(true);
+                });
+                return container;
+            }
+        });
+        new LocateMeControl().addTo(map);
+
         L.control.zoom({ position: 'bottomright' }).addTo(map);
         map.on('popupopen', () => backupActions.classList.add('popup-active'));
         map.on('popupclose', event => {
@@ -1743,15 +1896,38 @@
             popupAnchor: [0, -40]
         });
 
-        function createCatIcon(cat) {
+        function createCatMarkerLabel(cat, groupCount = 1) {
+            const label = document.createElement('div');
+            label.className = 'cat-marker-label';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'cat-marker-name';
+            const rawName = (cat?.name || '').trim() || 'Quán chưa đặt tên';
+            nameSpan.textContent = groupCount > 1 ? `${rawName} (+${groupCount - 1})` : rawName;
+            label.appendChild(nameSpan);
+
+            const rating = Number(cat?.rating) || 0;
+            if (rating > 0) {
+                const starSpan = document.createElement('span');
+                starSpan.className = 'cat-marker-stars';
+                starSpan.textContent = `★${rating}`;
+                label.appendChild(starSpan);
+            }
+            return label;
+        }
+
+        function createCatIcon(cat, groupCount = 1) {
+            const wrap = document.createElement('div');
+            wrap.className = 'cat-marker-wrap';
+
             if (!cat.image) {
-                const emoji = foodCategories[cat.category]?.split(' ')[0];
-                if (!emoji) return catIcon;
+                const emoji = foodCategories[cat.category]?.split(' ')[0] || '🍜';
                 const marker = document.createElement('div');
                 marker.className = 'cat-marker';
                 marker.textContent = emoji;
+                wrap.append(marker, createCatMarkerLabel(cat, groupCount));
                 return L.divIcon({
-                    html: marker,
+                    html: wrap,
                     className: 'custom-cat-icon',
                     iconSize: [40, 40],
                     iconAnchor: [20, 40],
@@ -1763,8 +1939,9 @@
             image.className = 'cat-marker-photo';
             image.src = getCatImageUrl(cat.image);
             image.alt = 'Ảnh xem trước quán';
+            wrap.append(image, createCatMarkerLabel(cat, groupCount));
             return L.divIcon({
-                html: image,
+                html: wrap,
                 className: 'custom-cat-icon',
                 iconSize: [64, 64],
                 iconAnchor: [32, 64],
@@ -3310,6 +3487,11 @@
             catLocationButton.disabled = catLocationLoading;
             catLocationButton.textContent = catLocationLoading ? 'Đang lấy vị trí…' :
                 catFilterLocation ? 'Cập nhật vị trí' : 'Dùng vị trí của tôi';
+            const mapLocateBtn = document.getElementById('mapLocateMeBtn');
+            if (mapLocateBtn) {
+                mapLocateBtn.disabled = catLocationLoading;
+                mapLocateBtn.textContent = catLocationLoading ? '⏳' : '🎯';
+            }
             catLocationNote.textContent = catLocationLoading ? 'Đang xác định vị trí của bạn…' :
                 catLocationError || (catFilterLocation
                     ? 'Xếp gần nhất trước. Khoảng cách tính theo đường thẳng từ vị trí của bạn.'
@@ -3326,6 +3508,7 @@
         }
 
         function renderCatList(results = getFilteredCatResults()) {
+            syncQuickFilterChips();
             const hasFilters = Boolean(catSearchInput.value.trim() || catStatusFilter.value ||
                 catPersonalFilter.value || catCategoryFilter.value || catPriceFilter.value ||
                 catRatingFilter.value || catDistanceFilter.value);
@@ -3415,9 +3598,9 @@
             if (group) {
                 group.cats.push(cat);
                 const previewCat = [...group.cats].reverse().find(item => item.image) || cat;
-                group.marker.setIcon(createCatIcon(previewCat));
+                group.marker.setIcon(createCatIcon(previewCat, group.cats.length));
             } else {
-                const marker = L.marker([cat.lat, cat.lng], { icon: createCatIcon(cat) }).addTo(map);
+                const marker = L.marker([cat.lat, cat.lng], { icon: createCatIcon(cat, 1) }).addTo(map);
                 group = { marker, cats: [cat] };
                 markerGroups.set(key, group);
                 marker.on('click', () => {
@@ -4288,6 +4471,38 @@
                 catSearchInput.focus();
             }
         };
+        function updateMapZoomClass() {
+            const container = map.getContainer();
+            if (container) container.classList.toggle('map-zoomed-out', map.getZoom() < 14);
+        }
+        map.on('zoomend', updateMapZoomClass);
+        updateMapZoomClass();
+
+        function syncQuickFilterChips() {
+            document.querySelectorAll('#quickFilterChips .quick-chip').forEach(chip => {
+                const { chipType, chipValue } = chip.dataset;
+                const isActive =
+                    (chipType === 'personal' && catPersonalFilter.value === chipValue) ||
+                    (chipType === 'rating' && catRatingFilter.value === chipValue) ||
+                    (chipType === 'category' && catCategoryFilter.value === chipValue);
+                chip.classList.toggle('active', isActive);
+            });
+        }
+
+        document.getElementById('quickFilterChips')?.addEventListener('click', event => {
+            const chip = event.target.closest('.quick-chip');
+            if (!chip) return;
+            const { chipType, chipValue } = chip.dataset;
+            if (chipType === 'personal') {
+                catPersonalFilter.value = catPersonalFilter.value === chipValue ? '' : chipValue;
+            } else if (chipType === 'rating') {
+                catRatingFilter.value = catRatingFilter.value === chipValue ? '' : chipValue;
+            } else if (chipType === 'category') {
+                catCategoryFilter.value = catCategoryFilter.value === chipValue ? '' : chipValue;
+            }
+            renderCatMarkers();
+        });
+
         catSearchInput.addEventListener('input', () => renderCatMarkers());
         catStatusFilter.addEventListener('change', () => renderCatMarkers());
         catPersonalFilter.addEventListener('change', () => renderCatMarkers());
