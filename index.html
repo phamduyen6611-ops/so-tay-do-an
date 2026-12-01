@@ -513,19 +513,20 @@
         }
 
         .leaflet-popup-content-wrapper {
-            padding: 1px;
-            border-radius: 18px;
-            box-shadow: 0 8px 28px rgba(49, 32, 35, 0.2);
+            padding: 0;
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(49, 32, 35, 0.22);
+            border: 1px solid rgba(255, 141, 161, 0.2);
         }
 
         .leaflet-popup-content {
-            margin: 44px 12px 12px;
+            margin: 12px;
         }
 
         .leaflet-container a.leaflet-popup-close-button {
-            top: 8px !important;
-            right: 8px !important;
-            z-index: 2;
+            top: 10px !important;
+            right: 10px !important;
+            z-index: 3;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -534,9 +535,11 @@
             height: 28px !important;
             padding: 0 !important;
             border-radius: 50%;
-            background: #fff0f3 !important;
+            background: rgba(255, 255, 255, 0.92) !important;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
             color: var(--text-color) !important;
-            font-size: 20px !important;
+            font-size: 19px !important;
             line-height: 1 !important;
         }
 
@@ -583,9 +586,10 @@
             min-width: 0;
             box-sizing: border-box;
             padding: 14px;
-            border: 1px solid #f3e1e4;
-            border-radius: 15px;
-            background: linear-gradient(145deg, #fffafb, #fff4f6);
+            border: 1px solid #f4e2e6;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(255, 141, 161, 0.08);
             overflow-wrap: anywhere;
         }
 
@@ -599,29 +603,31 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 8px;
+            padding-right: 26px;
         }
 
         .cat-popup-title {
-            color: #49363a;
-            font-size: 19px;
+            color: #3d2c2f;
+            font-size: 18px;
             font-weight: 900;
-            line-height: 1.25;
+            line-height: 1.28;
         }
 
         .cat-popup-location {
-            color: #9a8d8f;
-            font-size: 11px;
-            line-height: 1.35;
+            color: #8c7a7d;
+            font-size: 12px;
+            line-height: 1.38;
         }
 
         .cat-popup-note {
             margin-top: 10px;
-            padding: 9px 10px;
-            border-radius: 10px;
-            background: white;
-            color: #645154;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #f5ecee;
+            background: #fff9fa;
+            color: #5c494c;
             font-size: 13px;
-            line-height: 1.45;
+            line-height: 1.48;
             white-space: pre-wrap;
         }
 
@@ -1049,20 +1055,23 @@
 
         .modal-content {
             background: white;
-            padding: 25px;
-            border-radius: 25px;
-            width: min(560px, 100%);
+            padding: 22px 22px 18px;
+            border-radius: 24px;
+            width: min(540px, 100%);
             max-height: 100%;
             overflow-y: auto;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 141, 161, 0.2);
+            box-shadow: 0 18px 45px rgba(49, 32, 35, 0.22);
             text-align: center;
             box-sizing: border-box;
         }
 
         .modal-content h2 {
-            margin-top: 0;
+            margin: 0 0 16px;
+            font-size: 20px;
             color: var(--primary);
             font-weight: 900;
+            letter-spacing: -0.01em;
         }
 
         .image-preview-frame {
@@ -1282,34 +1291,43 @@
 
         textarea {
             width: 100%;
-            border: 2px solid #eee;
-            border-radius: 15px;
-            padding: 15px;
+            border: 1.5px solid #f0dce0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            background: #fffcfd;
             font-family: inherit;
+            font-size: 14px;
             box-sizing: border-box;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
             resize: none;
-            height: 80px;
+            height: 82px;
             outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
         }
 
         textarea:focus {
             border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(255, 141, 161, 0.18);
         }
 
         .cat-name-input {
             width: 100%;
             box-sizing: border-box;
             margin-bottom: 12px;
-            padding: 12px 15px;
-            border: 2px solid #eee;
-            border-radius: 15px;
+            padding: 11px 14px;
+            border: 1.5px solid #f0dce0;
+            border-radius: 14px;
+            background: #fffcfd;
             font: inherit;
             outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
         }
 
         .cat-name-input:focus {
             border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(255, 141, 161, 0.18);
         }
 
         .btn-group {
@@ -1381,13 +1399,14 @@
         }
 
         .btn-cancel {
-            background: #eee;
-            color: #777;
+            background: #f5eff0;
+            color: #6e585b;
         }
 
         .btn-save {
-            background: var(--primary);
+            background: linear-gradient(135deg, #ff8da1, #ff6b86);
             color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 134, 0.28);
         }
 
         .btn-location {
