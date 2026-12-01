@@ -81,9 +81,10 @@
             display: none;
             margin-top: 8px;
             padding: 12px;
-            max-height: calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            max-height: calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
             box-sizing: border-box;
-            overflow-y: auto;
+            overflow: hidden;
+            touch-action: pan-y;
             overscroll-behavior: contain;
             border-radius: 16px;
             background: white;
@@ -373,11 +374,13 @@
             grid-auto-rows: max-content;
             align-content: start;
             gap: 6px;
-            flex: 1;
-            min-height: 160px;
+            flex: 0 1 auto;
+            min-height: 140px;
             max-height: min(62dvh, 480px);
             margin-top: 8px;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
             overscroll-behavior: contain;
         }
 
@@ -392,6 +395,7 @@
             text-align: left;
             font: inherit;
             cursor: pointer;
+            touch-action: pan-y;
         }
 
         .cat-search-result span,
@@ -4537,7 +4541,7 @@
             catListToggle.setAttribute('aria-expanded', String(expanded));
             if (expanded) {
                 renderCatList();
-                catSearchInput.focus();
+                if (window.innerWidth > 600) catSearchInput.focus();
             }
         };
         function updateMapZoomClass() {
